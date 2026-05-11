@@ -1,5 +1,17 @@
 # iOS Build на Mac — пошагово
 
+## Константы проекта (на всякий случай)
+
+| Что | Значение |
+|---|---|
+| Bundle ID | `club.agentum.pro` |
+| Apple Team ID | `PMZFJZNWKG` |
+| App Store Connect App ID | `6768420456` |
+| Apple ID (developer email) | `sizovda93@gmail.com` |
+| EAS project ID | `fd778610-e388-4c2d-ab6c-be4adddcf9e0` |
+| EAS owner | `psy_lololo` |
+
+
 ## 0. Подготовка Apple Developer Portal (в браузере)
 
 ### 0.1 Зарегистрировать Bundle ID

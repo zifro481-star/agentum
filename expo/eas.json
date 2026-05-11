@@ -12,6 +12,18 @@
     "production": {
       "android": {
         "buildType": "app-bundle"
+      },
+      "ios": {
+        "autoIncrement": "buildNumber"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "sizovda93@gmail.com",
+        "ascAppId": "6768420456",
+        "appleTeamId": "PMZFJZNWKG"
       }
     }
   }
