@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "club.agentum.pro",
-      "buildNumber": "1",
+      "buildNumber": "5",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -57,9 +57,9 @@
         "origin": "https://rork.com/"
       },
       "eas": {
-        "projectId": "fd778610-e388-4c2d-ab6c-be4adddcf9e0"
+        "projectId": "06f7ce2b-1f9d-4b00-aec8-e8642f7d1450"
       }
     },
-    "owner": "psy_lololo"
+    "owner": "psy_ololo"
   }
 }

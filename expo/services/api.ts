@@ -69,9 +69,24 @@ export async function clearToken(): Promise<void> {
 
 function extractTokenFromCookies(response: Response): string | null {
   try {
-    const setCookie = response.headers.get("set-cookie");
-    if (setCookie) {
-      const match = setCookie.match(/token=([^;]+)/);
+    const candidates: string[] = [];
+    const direct = response.headers.get("set-cookie") ?? response.headers.get("Set-Cookie");
+    if (direct) candidates.push(direct);
+
+    const headersAny = response.headers as unknown as { map?: Record<string, string>; raw?: () => Record<string, string[]> };
+    if (headersAny.map) {
+      for (const key of Object.keys(headersAny.map)) {
+        if (key.toLowerCase() === "set-cookie") candidates.push(String(headersAny.map[key]));
+      }
+    }
+    if (typeof headersAny.raw === "function") {
+      const raw = headersAny.raw();
+      const setCookieRaw = raw["set-cookie"] || raw["Set-Cookie"];
+      if (Array.isArray(setCookieRaw)) candidates.push(...setCookieRaw);
+    }
+
+    for (const cookieHeader of candidates) {
+      const match = cookieHeader.match(/token=([^;,\s]+)/);
       if (match && match[1]) {
         console.log("[API] Extracted token from set-cookie header");
         return match[1];
@@ -90,9 +105,6 @@ function buildHeaders(token: string | null, extra?: Record<string, string>): Rec
   };
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
-    if (Platform.OS !== "web") {
-      headers["Cookie"] = `token=${token}`;
-    }
   }
   return headers;
 }
@@ -112,8 +124,10 @@ async function apiFetch(
     headers,
   };
 
-  if (Platform.OS !== "web") {
+  if (Platform.OS === "web") {
     fetchOpts.credentials = "include";
+  } else {
+    fetchOpts.credentials = "omit";
   }
 
   const response = await fetch(url, fetchOpts);
@@ -185,20 +199,37 @@ interface LoginResponse {
   [key: string]: unknown;
 }
 
+function findTokenInObject(obj: Record<string, unknown>): string | undefined {
+  const keys = ["token", "accessToken", "access_token", "jwt", "authToken", "id_token", "idToken"];
+  for (const key of keys) {
+    const value = obj[key];
+    if (typeof value === "string" && value.length > 10) return value;
+  }
+  return undefined;
+}
+
 function normalizeAuthSession(raw: LoginResponse, cookieToken: string | null): AuthSession {
   let user: Profile | null = null;
   let token: string | undefined;
 
   if (raw.user && typeof raw.user === "object") {
     user = raw.user as unknown as Profile;
-    token = raw.token ?? undefined;
+    token = findTokenInObject(raw as Record<string, unknown>) ?? findTokenInObject(raw.user as Record<string, unknown>);
   } else if (raw.session && typeof raw.session === "object") {
     const s = raw.session as Record<string, unknown>;
     user = (s.user ?? s) as unknown as Profile;
-    token = (s.token as string) ?? raw.token ?? undefined;
+    token = findTokenInObject(s) ?? findTokenInObject(raw as Record<string, unknown>);
   } else if (raw.id && raw.email) {
     user = raw as unknown as Profile;
-    token = raw.token ?? undefined;
+    token = findTokenInObject(raw as Record<string, unknown>);
+  } else {
+    token = findTokenInObject(raw as Record<string, unknown>);
+    const data = (raw as Record<string, unknown>).data;
+    if (data && typeof data === "object") {
+      const dataObj = data as Record<string, unknown>;
+      if (!token) token = findTokenInObject(dataObj);
+      if (dataObj.user && typeof dataObj.user === "object") user = dataObj.user as unknown as Profile;
+    }
   }
 
   if (!token && cookieToken) {
