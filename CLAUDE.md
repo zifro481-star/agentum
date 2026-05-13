@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Агентум Про — React Native mobile app for a bankruptcy partnership network. Partners find people with debts, refer them through the app, and earn commissions when clients sign contracts. Built with Expo SDK 54, Expo Router, TypeScript, React 19. All UI is in Russian.
 
+The project was scaffolded with [Rork](https://rork.com) (no-code AI builder), and changes pushed via Rork land back in this repo as direct commits to `main` — expect occasional unattributed commits in git history that didn't go through a local editor.
+
 ## Build & Run Commands
 
 ```bash
@@ -140,3 +142,7 @@ sips -z 2778 1284 ~/Downloads/IMG_XXXX.PNG --out ~/Downloads/AppStoreScreenshots
 ```
 
 Apple accepts ≥3 screenshots per device size. Upload to the **App Store** (Distribution) tab → version 1.0.x → "Screenshots for iPhone" → 6.5" display section.
+
+## Privacy Policy
+
+`PRIVACY_POLICY.md` is the source-of-truth text, `privacy.html` is the rendered version served at `https://agentum.club/privacy` (referenced from App Store Connect). Keep both in sync when updating policy text — App Review checks the URL.
