@@ -389,6 +389,10 @@ export const profileApi = {
       method: "PUT",
       body: JSON.stringify(data),
     }),
+  deleteAccount: () =>
+    request<{ success: boolean }>("/profile", {
+      method: "DELETE",
+    }),
 };
 
 export const leadsApi = {

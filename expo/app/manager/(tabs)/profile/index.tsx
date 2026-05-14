@@ -24,12 +24,15 @@ import {
   Check,
   Calendar,
   Shield,
+  Trash2,
 } from "lucide-react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
+import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import { clearToken } from "@/services/api";
 
 const PUBLIC_REGISTER_BASE = "https://agentum.club/register";
 
@@ -38,6 +41,7 @@ export default function ManagerProfileScreen() {
   const { user, logout, isLoggingOut } = useAuth();
   const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const handleLogout = useCallback(() => {
     Alert.alert("Выход", "Вы уверены, что хотите выйти?", [
@@ -45,6 +49,13 @@ export default function ManagerProfileScreen() {
       { text: "Выйти", style: "destructive", onPress: () => logout() },
     ]);
   }, [logout]);
+
+  const handleAccountDeleted = useCallback(async () => {
+    setDeleteOpen(false);
+    await clearToken();
+    logout();
+    router.replace("/login");
+  }, [logout, router]);
 
   const refLink = user?.managerNumber != null
     ? `${PUBLIC_REGISTER_BASE}?manager=${user.managerNumber}`
@@ -240,6 +251,34 @@ export default function ManagerProfileScreen() {
         </Text>
       </Pressable>
 
+      <View
+        style={[
+          styles.dangerZone,
+          { borderColor: colors.destructive + "40", backgroundColor: colors.destructive + "08" },
+        ]}
+      >
+        <Text style={[styles.dangerTitle, { color: colors.destructive }]}>Опасная зона</Text>
+        <Text style={[styles.dangerDesc, { color: colors.mutedForeground }]}>
+          Безвозвратное удаление профиля и связанных данных. Действие нельзя отменить.
+        </Text>
+        <Pressable
+          style={({ pressed }) => [
+            styles.deleteBtn,
+            { backgroundColor: colors.destructive, opacity: pressed ? 0.8 : 1 },
+          ]}
+          onPress={() => setDeleteOpen(true)}
+        >
+          <Trash2 size={16} color="#fff" />
+          <Text style={styles.deleteBtnText}>Удалить аккаунт</Text>
+        </Pressable>
+      </View>
+
+      <DeleteAccountModal
+        visible={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={handleAccountDeleted}
+      />
+
       <View style={{ height: 24 }} />
     </ScrollView>
   );
@@ -322,4 +361,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   logoutText: { fontSize: 15, fontWeight: "700" as const },
+  dangerZone: {
+    marginTop: 18,
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+  },
+  dangerTitle: { fontSize: 14, fontWeight: "800" as const, marginBottom: 6 },
+  dangerDesc: { fontSize: 12, lineHeight: 18, marginBottom: 14 },
+  deleteBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+  deleteBtnText: { color: "#fff", fontSize: 14, fontWeight: "700" as const },
 });
