@@ -2,7 +2,7 @@
   "expo": {
     "name": "Агентум Про",
     "slug": "wvklzeqin9k4qzj3xltrl",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "rork-app",
@@ -27,7 +27,7 @@
         "backgroundColor": "#0f172a"
       },
       "package": "club.agentum.pro",
-      "versionCode": 8
+      "versionCode": 9
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
